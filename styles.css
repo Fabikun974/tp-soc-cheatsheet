@@ -1,0 +1,355 @@
+/* =====================================================================
+   TP02.5 — Interface SOC "façon LEGO"
+   Feuille de style : couleurs, ombres, Grid (main) et Flexbox (header)
+   ===================================================================== */
+
+/* --- Variables : la palette "Console de Sécurité Pro" ---------------- */
+:root {
+  --bg-top:     #0f172a;   /* bleu nuit (haut du dégradé) */
+  --bg-bottom:  #020617;   /* quasi noir (bas du dégradé) */
+  --card:       #0b1222;   /* fond des cartes */
+  --card-line:  #1e293b;   /* bordures discrètes */
+  --text:       #e2e8f0;   /* texte principal */
+  --text-dim:   #94a3b8;   /* texte secondaire */
+  --cyan:       #38bdf8;   /* accent cyber (bleu) */
+  --critical:   #ef4444;   /* rouge alerte */
+  --warning:    #f59e0b;   /* orange */
+  --info:       #38bdf8;   /* bleu info */
+  --ok:         #22c55e;   /* vert conforme */
+}
+
+/* --- Reset léger ----------------------------------------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Fond de secours sombre (évite tout aplat blanc au scroll) */
+html { background: var(--bg-bottom); }
+
+/* =====================================================================
+   ÉTAPE 2.1 — DÉGRADÉ DE FOND (Gradient Generator)
+   Du bleu nuit vers le noir.
+   ===================================================================== */
+body {
+  min-height: 100vh;
+  font-family: "Segoe UI", "Inter", system-ui, sans-serif;
+  color: var(--text);
+  /* Dégradé sombre demandé : #0f172a -> #020617 */
+  background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Police "monospace" pour tout ce qui est donnée technique (esprit terminal) */
+.ip,
+.events-table td,
+.kpi__value,
+.soc-header h1 {
+  font-family: "Consolas", "JetBrains Mono", "Courier New", monospace;
+}
+
+/* =====================================================================
+   ÉTAPE 2.3 — HEADER EN FLEXBOX
+   Titre à gauche, indicateurs à droite.
+   ===================================================================== */
+.soc-header {
+  display: flex;                      /* <-- Flexbox */
+  justify-content: space-between;     /* titre <-> KPIs */
+  align-items: center;                /* alignement vertical centré */
+  flex-wrap: wrap;
+  gap: 16px;
+
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  padding: 18px 24px;
+  /* Ombre "alerte" : rayonnement bleu (Box Shadow Generator) */
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.20);
+}
+
+.soc-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.soc-header h1 {
+  font-size: 1.45rem;
+  letter-spacing: 1px;
+  color: #fff;
+}
+
+/* Liste des KPIs alignée horizontalement à droite (Flexbox imbriquée) */
+.soc-kpis {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  list-style: none;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.kpi__value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cyan);
+}
+
+.kpi__value--ok { color: var(--ok); }
+
+.kpi__label {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Petite LED d'état (signature visuelle) */
+.soc-led {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.soc-led--online {
+  background: var(--ok);
+  box-shadow: 0 0 10px var(--ok);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+/* =====================================================================
+   ÉTAPE 2.2 — MACRO-GRILLE (CSS Grid Generator)
+   Colonne 1 : aside de filtrage fixé à 300px
+   Colonne 2 : tableau qui prend le reste (1fr)
+   Écart (gap) de 20px.
+   ===================================================================== */
+.soc-main {
+  display: grid;                       /* <-- CSS Grid */
+  grid-template-columns: 300px 1fr;    /* 300px | reste */
+  gap: 20px;                           /* écart de 20px */
+  align-items: start;
+}
+
+/* --- Style commun des blocs "cartes" -------------------------------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  padding: 20px;
+  /* Ombre "alerte" rouge appliquée aux bordures des cartes (Box Shadow) */
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.12),
+              inset 0 0 0 1px rgba(56, 189, 248, 0.04);
+}
+
+.card__title {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--cyan);
+  border-bottom: 1px solid var(--card-line);
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+}
+
+/* =====================================================================
+   ÉTAPE 1.2 — FORMULAIRE DE FILTRAGE
+   ===================================================================== */
+.filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-form label {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 12px;
+}
+
+.filter-form input[type="text"],
+.filter-form select {
+  width: 100%;
+  padding: 10px 12px;
+  background: #0a0f1c;
+  border: 1px solid var(--card-line);
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.filter-form input[type="text"]:focus,
+.filter-form select:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+}
+
+/* Bouton de soumission */
+.filter-form input[type="submit"] {
+  margin-top: 22px;
+  padding: 12px;
+  background: linear-gradient(90deg, var(--cyan), #0ea5e9);
+  color: #041018;
+  font-weight: 700;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+.filter-form input[type="submit"]:hover {
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+  transform: translateY(-1px);
+}
+
+/* Légende des criticités */
+.legend {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--card-line);
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+.legend__title {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.legend p { margin: 5px 0; }
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.dot--critical { background: var(--critical); box-shadow: 0 0 6px var(--critical); }
+.dot--warning  { background: var(--warning);  box-shadow: 0 0 6px var(--warning); }
+.dot--info     { background: var(--info);     box-shadow: 0 0 6px var(--info); }
+
+/* =====================================================================
+   ÉTAPE 1.3 — TABLEAU DES ÉVÉNEMENTS SIEM
+   ===================================================================== */
+.table-wrapper {
+  overflow-x: auto;   /* garde-fou : évite que le tableau casse la grille */
+}
+
+.events-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.events-table thead th {
+  text-align: left;
+  padding: 12px 14px;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-dim);
+  background: #0a1120;
+  border-bottom: 2px solid var(--card-line);
+}
+
+.events-table tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--card-line);
+  color: var(--text);
+}
+
+.events-table tbody tr {
+  transition: background 0.15s ease;
+}
+.events-table tbody tr:hover {
+  background: rgba(56, 189, 248, 0.06);
+}
+
+/* Bordure gauche colorée selon la criticité de la ligne */
+.row--critical td:first-child { border-left: 3px solid var(--critical); }
+.row--warning  td:first-child { border-left: 3px solid var(--warning); }
+.row--info     td:first-child { border-left: 3px solid var(--info); }
+
+.ip { color: var(--cyan); }
+
+/* Étiquettes d'action pare-feu */
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.tag--blocked {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+.tag--watched {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+/* =====================================================================
+   FOOTER — Statut de conformité SecOps
+   ===================================================================== */
+.soc-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 12px;
+  padding: 14px 22px;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+.footer-ok {
+  color: var(--ok);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* =====================================================================
+   BONUS — Amorce du JOUR 3 (media queries conditionnelles)
+   Réponse concrète au problème mobile soulevé en fin de TP.
+   ===================================================================== */
+
+/* Tablette : la grille passe en une seule colonne, l'aside repasse au-dessus */
+@media (max-width: 768px) {
+  .soc-main {
+    grid-template-columns: 1fr;   /* on abandonne le 300px | 1fr */
+  }
+}
+
+/* Smartphone : header empilé + KPIs alignés à gauche */
+@media (max-width: 480px) {
+  .soc-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .soc-kpis {
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .kpi { text-align: left; }
+  body { padding: 12px; }
+}
+
+/* Accessibilité : respect de "réduire les animations" */
+@media (prefers-reduced-motion: reduce) {
+  .soc-led--online { animation: none; }
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <!-- Nécessaire pour l'analyse "responsive" du Jour 3 (F12 / Ctrl+Shift+M) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOC Security Events — Console de supervision</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <!-- =========================================================
+       ÉTAPE 1.1 : OSSATURE SÉMANTIQUE
+       header / main ( aside + section ) / footer
+       ========================================================= -->
+
+  <!-- HEADER : identité de la console + indicateurs (aligné en Flexbox, étape 2.3) -->
+  <header class="soc-header">
+    <div class="soc-brand">
+      <span class="soc-led soc-led--online" aria-hidden="true"></span>
+      <h1>SOC Security Events</h1>
+    </div>
+
+    <!-- Liste d'indicateurs de performance alignée à droite -->
+    <ul class="soc-kpis">
+      <li class="kpi">
+        <span class="kpi__value">1 284</span>
+        <span class="kpi__label">EPS · Événements / sec</span>
+      </li>
+      <li class="kpi">
+        <span class="kpi__value kpi__value--ok">● En ligne</span>
+        <span class="kpi__label">Base SIEM</span>
+      </li>
+      <li class="kpi">
+        <span class="kpi__value">06:21:09</span>
+        <span class="kpi__label">Horloge UTC</span>
+      </li>
+    </ul>
+  </header>
+
+  <!-- MAIN : configuré en CSS Grid (étape 2.2) => 300px | 1fr -->
+  <main class="soc-main">
+
+    <!-- ASIDE : panneau latéral gauche = filtres de recherche (étape 1.2) -->
+    <aside class="soc-filters card">
+      <h2 class="card__title">Filtres</h2>
+
+      <!-- Formulaire de filtrage piochéet assemblé depuis la section "Forms" -->
+      <form class="filter-form" action="#" method="get">
+
+        <!-- 1. Champ texte : filtrer par IP source -->
+        <label for="ip-source">Adresse IP source</label>
+        <input
+          type="text"
+          id="ip-source"
+          name="ip-source"
+          placeholder="ex : 185.220.101.5"
+          pattern="^(\d{1,3}\.){3}\d{1,3}$"
+          title="Saisir une adresse IPv4, ex : 185.220.101.5">
+
+        <!-- 2. Menu déroulant : niveau de criticité -->
+        <label for="severity">Niveau de criticité</label>
+        <select id="severity" name="severity">
+          <option value="all">— Tous les niveaux —</option>
+          <option value="critical">Critique</option>
+          <option value="warning">Warning</option>
+          <option value="info">Info</option>
+        </select>
+
+        <!-- Filtre bonus : type d'attaque (reste dans l'esprit "Forms") -->
+        <label for="attack">Type d'attaque</label>
+        <select id="attack" name="attack">
+          <option value="all">— Tous les types —</option>
+          <option value="ssh">Brute Force SSH</option>
+          <option value="scan">Scan de ports</option>
+          <option value="sqli">Injection SQL</option>
+          <option value="rdp">Force brute RDP</option>
+        </select>
+
+        <!-- 3. Bouton de soumission -->
+        <input type="submit" value="Appliquer les filtres">
+      </form>
+
+      <!-- Petite légende des couleurs de criticité -->
+      <div class="legend">
+        <p class="legend__title">Légende</p>
+        <p><span class="dot dot--critical"></span> Critique</p>
+        <p><span class="dot dot--warning"></span> Warning</p>
+        <p><span class="dot dot--info"></span> Info</p>
+      </div>
+    </aside>
+
+    <!-- SECTION : zone centrale d'affichage des événements (étape 1.3) -->
+    <section class="soc-events card">
+      <h2 class="card__title">Journal des événements SIEM</h2>
+
+      <!-- Tableau : squelette table / thead / tbody adapté -->
+      <div class="table-wrapper">
+        <table class="events-table">
+          <thead>
+            <tr>
+              <th>Horodatage</th>
+              <th>ID Événement</th>
+              <th>IP Source</th>
+              <th>Type d'Attaque</th>
+              <th>Action Parefeu</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Chaque ligne porte une classe de criticité (bordure gauche colorée) -->
+            <tr class="row--critical">
+              <td>06:12:04</td>
+              <td>EVT-942</td>
+              <td class="ip">185.220.101.5</td>
+              <td>Brute Force SSH</td>
+              <td><span class="tag tag--blocked">Bloqué</span></td>
+            </tr>
+            <tr class="row--warning">
+              <td>06:14:37</td>
+              <td>EVT-943</td>
+              <td class="ip">45.155.205.233</td>
+              <td>Scan de ports (Nmap SYN)</td>
+              <td><span class="tag tag--blocked">Bloqué</span></td>
+            </tr>
+            <tr class="row--critical">
+              <td>06:15:12</td>
+              <td>EVT-944</td>
+              <td class="ip">91.219.236.18</td>
+              <td>Injection SQL</td>
+              <td><span class="tag tag--blocked">Bloqué</span></td>
+            </tr>
+            <tr class="row--info">
+              <td>06:16:58</td>
+              <td>EVT-945</td>
+              <td class="ip">203.0.113.42</td>
+              <td>Tentative XSS</td>
+              <td><span class="tag tag--watched">Surveillé</span></td>
+            </tr>
+            <tr class="row--critical">
+              <td>06:20:01</td>
+              <td>EVT-946</td>
+              <td class="ip">141.98.11.9</td>
+              <td>Force brute RDP</td>
+              <td><span class="tag tag--blocked">Bloqué</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER : statut de conformité SecOps -->
+  <footer class="soc-footer">
+    <span class="soc-led soc-led--online" aria-hidden="true"></span>
+    <p>
+      Statut de conformité <strong>SecOps</strong> :
+      <span class="footer-ok">CONFORME</span>
+      — Politique ISO 27001 active · Rétention des logs 90 jours · Chiffrement TLS 1.3
+    </p>
+  </footer>
+
+</body>
+</html>
